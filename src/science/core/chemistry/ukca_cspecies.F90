@@ -135,6 +135,8 @@ INTEGER, SAVE, PUBLIC :: nn_tolp1
 INTEGER, SAVE, PUBLIC :: nn_cfcl3
 INTEGER, SAVE, PUBLIC :: nn_cf2cl2
 INTEGER, SAVE, PUBLIC :: nn_nh3
+INTEGER, SAVE, PUBLIC :: nn_c2hcl3
+INTEGER, SAVE, PUBLIC :: nn_cloo
 
 ! Advected tracers
 REAL, SAVE, ALLOCATABLE, PUBLIC :: c_species(:)
@@ -152,7 +154,7 @@ SUBROUTINE ukca_calc_cspecies
 USE ukca_constants,  ONLY: c_br, c_brcl, c_bro, c_brono2, c_buoo,              &
     c_buooh, c_c2h4, c_c2h6, c_c3h6, c_c3h8, c_c4h10, c_c5h8, c_ccl4,          &
     c_cf2cl2, c_cf2clbr, c_cf2clcfcl2, c_cf3br, c_cfcl3, c_ch2br2,             &
-    c_ch3oh, c_ch4, c_chf2cl, c_cl, c_cl2o2, c_clo, c_clono2, c_co,            &
+    c_ch3oh, c_ch4, c_chbr3, c_chf2cl, c_cl, c_cl2o2, c_clo, c_clono2, c_co,   &
     c_cos, c_cs2, c_dms, c_dmso, c_etcho, c_etco3, c_etoo, c_etooh,            &
     c_gly, c_h, c_h2, c_h2o, c_h2o2, c_h2s, c_h2so4, c_hacet, c_hbr,           &
     c_hcho, c_hcl, c_hcooh, c_ho2, c_ho2no2, c_hobr, c_hoc2h4o2,               &
@@ -184,7 +186,11 @@ USE ukca_constants,  ONLY: c_br, c_brcl, c_bro, c_brono2, c_buoo,              &
     c_txcarb22, c_ru12pan, c_rtn26pan, c_aroh14, c_aroh17, c_arnoh14,          &
     c_arnoh17, c_anhy, c_cri,c_dhpcarb9, c_hpucarb12, c_hucarb9, c_iepox,      &
     c_hmml, c_dhpr12ooh, c_dhcarb9, c_ru12no3, c_ru10no3, c_dhpr12o2,          &
-    c_ru10ao2, c_maco3
+    c_ru10ao2, c_maco3, c_ch2cl2, c_chcl3, c_c2cl4, c_c2h4cl2, c_clno2,        &
+    c_cocl2, c_cf2clcf2cl, c_cf2clcf3, c_mecfcl2, c_mecf2cl, c_ch2brcl,        &
+    c_chbr2cl, c_chbrcl2, c_chcl2o2, c_cl2, c_br2, c_hoi, c_hi, c_i2, c_i,     &
+    c_icl, c_ibr, c_io, c_oio, c_ino, c_ino2, c_iono2, c_i2o2, c_i2o3, c_i2o4, &
+    c_ch3i, c_ch2i2, c_ch2icl, c_ch2ibr, c_c2hcl3, c_cloo
 
 
 USE asad_mod,        ONLY: advt, nadvt, speci, jpctr, jpspec
@@ -465,6 +471,47 @@ WHERE (advt == 'RAROH14   ') c_species = c_cri
 WHERE (advt == 'RAROH17   ') c_species = c_cri
 WHERE (advt == 'PASSIVE O3') c_species = 1.0
 WHERE (advt == 'AGE OF AIR') c_species = 1.0
+
+! DEST
+WHERE (advt == 'CHBr3     ') c_species = c_chbr3   !for DEST
+WHERE (advt == 'CH2Cl2    ') c_species = c_ch2cl2  !for DEST
+WHERE (advt == 'CHCl3     ') c_species = c_chcl3   !for DEST
+WHERE (advt == 'C2Cl4     ') c_species = c_c2cl4   !for DEST
+WHERE (advt == 'C2H4Cl2   ') c_species = c_c2h4cl2 !for DEST
+WHERE (advt == 'ClNO2     ') c_species = c_clno2   !for DEST
+WHERE (advt == 'COCl2     ') c_species = c_cocl2   !for DEST
+WHERE (advt == 'CF2ClCF2Cl') c_species = c_cf2clcf2cl  !for DEST
+WHERE (advt == 'CF2ClCF3  ') c_species = c_cf2clcf3    !for DEST
+WHERE (advt == 'MeCFCl2   ') c_species = c_mecfcl2   !for DEST
+WHERE (advt == 'MeCF2Cl   ') c_species = c_mecf2cl   !for DEST
+WHERE (advt == 'CH2BrCl   ') c_species = c_ch2brcl   !for DEST
+WHERE (advt == 'CHBr2Cl   ') c_species = c_chbr2cl   !for DEST
+WHERE (advt == 'CHBrCl2   ') c_species = c_chbrcl2   !for DEST
+WHERE (advt == 'CHCl2O2   ') c_species = c_chcl2o2   !for DEST
+WHERE (advt == 'Cl2       ') c_species = c_cl2   !for DEST
+WHERE (advt == 'Br2       ') c_species = c_br2   !for DEST
+! DEST + iodine
+WHERE (advt == 'HOI       ') c_species = c_hoi
+WHERE (advt == 'HI        ') c_species = c_hi
+WHERE (advt == 'I2        ') c_species = c_i2
+WHERE (advt == 'I         ') c_species = c_i
+WHERE (advt == 'ICl       ') c_species = c_icl
+WHERE (advt == 'IBr       ') c_species = c_ibr
+WHERE (advt == 'IO        ') c_species = c_io
+WHERE (advt == 'OIO       ') c_species = c_oio
+WHERE (advt == 'INO       ') c_species = c_ino
+WHERE (advt == 'INO2      ') c_species = c_ino2
+WHERE (advt == 'IONO2     ') c_species = c_iono2
+WHERE (advt == 'I2O2      ') c_species = c_i2o2
+WHERE (advt == 'I2O3      ') c_species = c_i2o3
+WHERE (advt == 'I2O4      ') c_species = c_i2o4
+WHERE (advt == 'CH3I      ') c_species = c_ch3i
+WHERE (advt == 'CH2I2     ') c_species = c_ch2i2
+WHERE (advt == 'CH2ICl    ') c_species = c_ch2icl
+WHERE (advt == 'CH2IBr    ') c_species = c_ch2ibr
+! DEST (KV)
+WHERE (advt == 'C2HCl3    ') c_species = c_c2hcl3  !for DEST
+WHERE (advt == 'ClOO      ') c_species = c_cloo    !for DEST
 
 ! non-advected tracers
 c_na_species=0.0
@@ -769,6 +816,8 @@ nn_hoipo2    = 0
 nn_homvko2   = 0
 nn_tolp1     = 0
 nn_nh3 = 0
+nn_c2hcl3    = 0
+nn_cloo      = 0
 
 !     Find species numbers
 
@@ -874,6 +923,10 @@ DO m=1,jpspec
     nn_cf2cl2 = m
   CASE ('NH3       ')
     nn_nh3 = m
+  CASE ('C2HCl3    ')
+    nn_c2hcl3 = m
+  CASE ('ClOO      ')
+    nn_cloo = m
   END SELECT
 END DO
 IF (printstatus > prstatus_oper) THEN
